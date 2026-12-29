@@ -55,27 +55,29 @@ import { stampToTime } from '../../../common/utils/stampToTime'
     }){
       routerPageTop({title:this.friend.nickname})
       List({space:10,scroller:this.scroller}){
-        ForEach(this.tempmsgs,(message:Message,index:number)=>{
-          if (!index||message.timestamp-this.tempmsgs[index-1].timestamp>180000){
+        Repeat<Message>(this.tempmsgs)
+          .each((message:RepeatItem<Message>)=>{
             ListItem(){
-              Text(stampToTime(message.timestamp))
+              Column({space:10}){
+                if (!message.index||message.item.timestamp-this.tempmsgs[message.index-1].timestamp>180000){
+                  Text(stampToTime(message.item.timestamp))
+                    .width('100%')
+                    .textAlign(TextAlign.Center)
+                }
+                Row(){
+                  Text(message.item.content)
+                    .constraintSize({maxWidth:'50%'})
+                    .padding(15)
+                    .borderRadius(5)
+                    .fontColor(message.item.send_user_id===this.user_id?'#000':$r('app.color.grey'))
+                    .backgroundColor(message.item.send_user_id===this.user_id?'#fff':$r('app.color.theme_color'))
+                }
                 .width('100%')
-                .textAlign(TextAlign.Center)
+                .justifyContent(message.item.send_user_id===this.user_id?FlexAlign.End:FlexAlign.Start)
+              }.width('100%')
             }.width('100%')
-          }
-          ListItem(){
-            Row(){
-              Text(message.content)
-                .constraintSize({maxWidth:'50%'})
-                .padding(15)
-                .borderRadius(5)
-                .fontColor(message.send_user_id===this.user_id?'#000':$r('app.color.grey'))
-                .backgroundColor(message.send_user_id===this.user_id?'#fff':$r('app.color.theme_color'))
-            }
-            .width('100%')
-            .justifyContent(message.send_user_id===this.user_id?FlexAlign.End:FlexAlign.Start)
-          }.width('100%')
-        })
+          })
+          .virtualScroll()
       }
       .width('100%')
       .flexGrow(1)
